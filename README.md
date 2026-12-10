@@ -117,7 +117,7 @@ The credentials in docker-compose.yml are for local development only. Replace th
 | DB_POOL_MAX | Maximum PostgreSQL pool size |
 | SESSION_SECRET | Strong secret of at least 32 characters |
 | SESSION_COOKIE_NAME | Session cookie name |
-| SESSION_MAX_AGE_MS | Session lifetime in milliseconds |
+| SESSION_MAX_AGE_MS | Sliding session idle timeout in milliseconds |\n| SESSION_ABSOLUTE_MAX_AGE_MS | Maximum age of an authenticated session in milliseconds |
 | TRUST_PROXY | Number of trusted reverse-proxy hops |
 | REDIS_URL | Optional shared rate-limit store |
 | MAIL_HOST | SMTP hostname |

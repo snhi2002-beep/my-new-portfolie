@@ -6,7 +6,7 @@ const redis = require("./config/redis");
 let server;
 
 async function start() {
-  await pool.query("SELECT 1");
+  await pool.query("SELECT 1 FROM users LIMIT 0");
   await redis.connectRedis();
 
   if (env.isProduction && !redis.client) {

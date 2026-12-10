@@ -102,6 +102,15 @@ async function createEmailVerificationToken(userId) {
   return token;
 }
 
+async function isEmailVerificationTokenValid(token) {
+  const result = await pool.query(
+    "SELECT 1 FROM email_verification_tokens WHERE token_hash = $1 AND expires_at > NOW()",
+    [hashToken(token)]
+  );
+
+  return result.rowCount > 0;
+}
+
 async function verifyEmailToken(token) {
   const client = await pool.connect();
 
@@ -236,6 +245,7 @@ module.exports = {
   findUserById,
   authenticate,
   createEmailVerificationToken,
+  isEmailVerificationTokenValid,
   verifyEmailToken,
   createPasswordResetToken,
   isPasswordResetTokenValid,

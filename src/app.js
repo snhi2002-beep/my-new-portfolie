@@ -85,7 +85,7 @@ app.use((req, res, next) => {
 
 app.get("/healthz", async (req, res) => {
   try {
-    await pool.query("SELECT 1");
+    await pool.query("SELECT 1 FROM users LIMIT 0");
     res.status(200).json({
       status: "ok",
       service: "my-new-portfolie",

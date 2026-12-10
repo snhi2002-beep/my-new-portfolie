@@ -17,6 +17,7 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must contain at least 32 characters"),
   SESSION_COOKIE_NAME: z.string().min(1).default("portfolio.sid"),
   SESSION_MAX_AGE_MS: z.coerce.number().int().min(60000).default(28800000),
+  SESSION_ABSOLUTE_MAX_AGE_MS: z.coerce.number().int().min(60000).default(604800000),
   TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
   REDIS_URL: optionalUrl,
   MAIL_HOST: z.string().default(""),
@@ -37,9 +38,16 @@ if (!result.success) {
 
 const values = result.data;
 
-if (values.NODE_ENV === "production" && (!values.MAIL_HOST || !values.MAIL_FROM)) {
-  console.error("MAIL_HOST and MAIL_FROM are required in production so account verification and password reset emails can be delivered.");
-  process.exit(1);
+if (values.NODE_ENV === "production") {
+  if (!values.MAIL_HOST || !values.MAIL_FROM) {
+    console.error("MAIL_HOST and MAIL_FROM are required in production so account verification and password reset emails can be delivered.");
+    process.exit(1);
+  }
+
+  if (new URL(values.BASE_URL).protocol !== "https:") {
+    console.error("BASE_URL must use HTTPS in production.");
+    process.exit(1);
+  }
 }
 
 module.exports = Object.freeze({
@@ -52,6 +60,7 @@ module.exports = Object.freeze({
   sessionSecret: values.SESSION_SECRET,
   sessionCookieName: values.SESSION_COOKIE_NAME,
   sessionMaxAgeMs: values.SESSION_MAX_AGE_MS,
+  sessionAbsoluteMaxAgeMs: values.SESSION_ABSOLUTE_MAX_AGE_MS,
   trustProxy: values.TRUST_PROXY,
   redisUrl: values.REDIS_URL,
   mailHost: values.MAIL_HOST,

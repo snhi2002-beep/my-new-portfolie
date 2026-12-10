@@ -149,6 +149,7 @@ async function login(req, res, next) {
 
     await regenerateSession(req);
     req.session.userId = result.user.id;
+    req.session.authenticatedAt = Date.now();
     req.flash("success", "Welcome back, " + result.user.displayName + ".");
     return res.redirect("/dashboard");
   } catch (error) {
@@ -370,6 +371,7 @@ async function changePassword(req, res, next) {
 
     await regenerateSession(req);
     req.session.userId = req.user.id;
+    req.session.authenticatedAt = Date.now();
     req.flash("success", "Your password has been changed. Other active sessions were signed out.");
     return res.redirect("/dashboard");
   } catch (error) {

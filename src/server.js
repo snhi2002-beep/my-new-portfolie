@@ -1,23 +1,57 @@
 const app = require("./app");
 const env = require("./config/env");
+const pool = require("./config/database");
+const redis = require("./config/redis");
 
-const server = app.listen(env.port, () => {
-  console.log(`Server running at http://localhost:${env.port}`);
-  console.log(`Environment: ${env.nodeEnv}`);
-});
+let server;
 
-const shutdown = (signal) => {
-  console.log(`\n${signal} received. Shutting down...`);
+async function start() {
+  await pool.query("SELECT 1");
+  await redis.connectRedis();
 
-  server.close((error) => {
-    if (error) {
-      console.error("Error while shutting down:", error);
-      process.exit(1);
-    }
+  if (env.isProduction && !redis.client) {
+    console.warn("REDIS_URL is not configured. Rate limits will be local to this app instance; configure Redis when running multiple instances.");
+  }
 
-    process.exit(0);
+  server = app.listen(env.port, () => {
+    console.log("Server listening on port " + env.port);
+    console.log("Environment: " + env.nodeEnv);
   });
-};
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
+}
+
+async function shutdown(signal) {
+  console.log(signal + " received. Shutting down gracefully.");
+
+  if (server) {
+    server.close(async (error) => {
+      if (error) {
+        console.error("HTTP server shutdown error:", error);
+        process.exitCode = 1;
+      }
+
+      try {
+        await redis.closeRedis();
+        await pool.end();
+      } catch (shutdownError) {
+        console.error("Resource shutdown error:", shutdownError);
+        process.exitCode = 1;
+      }
+    });
+  } else {
+    await redis.closeRedis().catch(() => {});
+    await pool.end().catch(() => {});
+  }
+}
+
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+
+start().catch(async (error) => {
+  console.error("Application startup failed:", error);
+  await redis.closeRedis().catch(() => {});
+  await pool.end().catch(() => {});
+  process.exit(1);
+});

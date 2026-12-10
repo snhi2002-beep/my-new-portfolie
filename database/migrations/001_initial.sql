@@ -39,3 +39,14 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 
 CREATE INDEX IF NOT EXISTS password_reset_tokens_expiry_idx
   ON password_reset_tokens (expires_at);
+
+-- PostgreSQL-backed sessions. This matches connect-pg-simple's expected table shape.
+CREATE TABLE IF NOT EXISTS user_sessions (
+  sid varchar NOT NULL COLLATE "default",
+  sess json NOT NULL,
+  expire timestamp(6) NOT NULL,
+  CONSTRAINT user_sessions_pkey PRIMARY KEY (sid)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expire
+  ON user_sessions (expire);

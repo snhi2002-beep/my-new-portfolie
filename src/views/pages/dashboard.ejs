@@ -1,0 +1,30 @@
+<section class="page-heading">
+  <span class="eyebrow">YOUR WORKSPACE</span>
+  <h1>Welcome, <span><%= currentUser.displayName %></span>.</h1>
+  <p>You are signed in. This is your protected dashboard area.</p>
+</section>
+
+<section class="dashboard-grid">
+  <article class="surface-card account-card">
+    <div class="card-heading">
+      <span class="avatar"><%= currentUser.displayName.slice(0, 1).toUpperCase() %></span>
+      <div>
+        <h2><%= currentUser.displayName %></h2>
+        <p><%= currentUser.email %></p>
+      </div>
+    </div>
+    <div class="account-status">
+      <span class="status-dot"></span>
+      Email verified
+    </div>
+    <div class="card-divider"></div>
+    <a class="text-link" href="/account/password">Manage password and security <span aria-hidden="true">→</span></a>
+  </article>
+
+  <article class="surface-card">
+    <span class="eyebrow">NEXT STEPS</span>
+    <h2>Make it yours.</h2>
+    <p>This dashboard is ready for portfolio management features. Add projects, profile details, contact links, and an admin area as the application grows.</p>
+    <a class="button button-secondary button-small" href="/account/password">Account security</a>
+  </article>
+</section>

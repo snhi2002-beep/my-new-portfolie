@@ -356,3 +356,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .auth-shell { margin-top: 38px; }
   .footer-inner { width: calc(100% - 30px); flex-direction: column; justify-content: center; gap: 2px; padding: 16px 0; }
 }
+
+.auth-meta-tight { margin-top: -5px; }

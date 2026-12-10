@@ -48,6 +48,9 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: cspDirectives,
   },
+  referrerPolicy: {
+    policy: "no-referrer",
+  },
   crossOriginEmbedderPolicy: false,
 }));
 
@@ -57,7 +60,14 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(morgan(env.isProduction ? "combined" : "dev", {
+app.use(morgan((tokens, req, res) => [
+  tokens["remote-addr"](req, res),
+  tokens.method(req, res),
+  req.path,
+  tokens.status(req, res),
+  tokens.res(req, res, "content-length") || "-",
+  tokens["response-time"](req, res) + "ms",
+].join(" "), {
   skip: (req) => req.path === "/healthz",
 }));
 
@@ -67,6 +77,11 @@ app.use(express.static(path.join(__dirname, "public"), {
   etag: true,
   maxAge: env.isProduction ? "1h" : 0,
 }));
+
+app.use((req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 
 app.get("/healthz", async (req, res) => {
   try {
@@ -87,8 +102,12 @@ app.get("/healthz", async (req, res) => {
 
 app.use(sessionMiddleware);
 app.use(flashMiddleware);
-app.use(csrfProtection);
+app.use((req, res, next) => {
+  res.locals.currentUser = null;
+  next();
+});
 app.use(attachCurrentUser);
+app.use(csrfProtection);
 
 app.use("/", indexRoutes);
 app.use("/auth", authRoutes);
@@ -111,7 +130,7 @@ app.use((error, req, res, next) => {
     message: error.message,
     requestId: req.requestId,
     method: req.method,
-    path: req.originalUrl,
+    path: req.path,
     stack: env.isProduction ? undefined : error.stack,
   });
 

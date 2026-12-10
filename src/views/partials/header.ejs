@@ -1,9 +1,23 @@
 <header class="site-header">
-  <a class="brand" href="/">My Portfolio</a>
+  <div class="nav-shell">
+    <a class="brand" href="/" aria-label="My Portfolio home">
+      <span class="brand-mark">M</span>
+      <span>my portfolio</span>
+    </a>
 
-  <nav class="navigation" aria-label="Main navigation">
-    <a href="#about">About</a>
-    <a href="#projects">Projects</a>
-    <a href="#contact">Contact</a>
-  </nav>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <% if (currentUser) { %>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/account/password">Security</a>
+        <form action="/auth/logout" method="post" class="nav-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="nav-link-button">Sign out</button>
+        </form>
+      <% } else { %>
+        <a href="/auth/login">Sign in</a>
+        <a class="nav-cta" href="/auth/register">Create account</a>
+      <% } %>
+    </nav>
+  </div>
 </header>
